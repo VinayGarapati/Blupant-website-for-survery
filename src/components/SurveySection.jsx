@@ -108,6 +108,23 @@ function CompletionRing({ percent, color }) {
   )
 }
 
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
+function isValidMobile(val) {
+  const digits = String(val ?? '').trim()
+  if (!/^[6-9]\d{9}$/.test(digits)) return false
+  // Reject repeated digits such as 9999999999 or 8888888888
+  if (/^(\d)\1{9}$/.test(digits)) return false
+  return true
+}
+
+function isValidEmail(val) {
+  const trimmed = String(val ?? '').trim()
+  if (trimmed === '') return false
+  if (trimmed.includes('..')) return false
+  return EMAIL_REGEX.test(trimmed)
+}
+
 function SurveyField({ field, value, error, onChange }) {
   const inputBase = `w-full rounded-xl border bg-white px-4 py-3 text-base sm:text-sm text-[#172B34] placeholder-[#798A92] transition-all focus:border-[#7857FF] focus:ring-4 focus:ring-[#7857FF]/12 ${
     error ? 'border-[#F76069] bg-[#FFF5F5]' : 'border-[#DAD9D6] hover:border-[#798A92]'
@@ -115,7 +132,11 @@ function SurveyField({ field, value, error, onChange }) {
 
   const isAnswered = Array.isArray(value)
     ? value.length > 0
-    : Boolean(value && String(value).trim() !== '')
+    : field.type === 'tel'
+      ? isValidMobile(value)
+      : field.type === 'email'
+        ? isValidEmail(value)
+        : Boolean(value && String(value).trim() !== '')
 
   return (
     <div className="space-y-2">
@@ -160,17 +181,27 @@ function SurveyField({ field, value, error, onChange }) {
       )}
 
       {field.type === 'tel' && (
-        <input
-          id={`field-${field.id}`}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          required={field.required}
-          value={value || ''}
-          onChange={(e) => onChange(field.id, e.target.value)}
-          placeholder={field.placeholder || 'e.g., 9876543210'}
-          className={inputBase}
-        />
+        <div className="space-y-1">
+          <input
+            id={`field-${field.id}`}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            maxLength={10}
+            pattern="[6-9][0-9]{9}"
+            required={field.required}
+            value={value || ''}
+            onChange={(e) => {
+              const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10)
+              onChange(field.id, digitsOnly)
+            }}
+            placeholder={field.placeholder || '10-digit mobile number (e.g., 9876543210)'}
+            className={inputBase}
+          />
+          <p className="text-[11px] text-[#798A92]">
+            {(value || '').length} / 10 digits
+          </p>
+        </div>
       )}
 
       {field.type === 'email' && (
@@ -181,7 +212,7 @@ function SurveyField({ field, value, error, onChange }) {
           autoComplete="email"
           required={field.required}
           value={value || ''}
-          onChange={(e) => onChange(field.id, e.target.value)}
+          onChange={(e) => onChange(field.id, e.target.value.trimStart())}
           placeholder={field.placeholder || 'e.g., name@example.com'}
           className={inputBase}
         />
@@ -413,15 +444,16 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
       }
 
       if (field.type === 'tel' && trimmed !== '') {
-        const digits = trimmed.replace(/\D/g, '')
-        if (digits.length < 10 || digits.length > 15) {
-          stepErrors[field.id] = 'Please enter a valid mobile number (at least 10 digits).'
+        if (trimmed.length !== 10) {
+          stepErrors[field.id] = 'Mobile number must be exactly 10 digits.'
+        } else if (!isValidMobile(trimmed)) {
+          stepErrors[field.id] = 'Please enter a valid 10-digit mobile number.'
         }
       }
 
       if (field.type === 'email' && trimmed !== '') {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-          stepErrors[field.id] = 'Please enter a valid email address.'
+        if (!isValidEmail(trimmed)) {
+          stepErrors[field.id] = 'Please enter a valid email address (e.g., name@example.com).'
         }
       }
     })
