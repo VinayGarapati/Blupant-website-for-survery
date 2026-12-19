@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-brand-orange: #FF5C00;
+  --color-brand-orange-hover: #E04F00;
+  --color-brand-orange-soft: #FFF2EA;
+  --color-brand-ink: #0E1116;
+  --color-brand-ink-soft: #1B2029;
+  --color-brand-muted: #555D6E;
+  --color-brand-surface: #FAFAF8;
+  --color-brand-line: #E6E7EC;
+  --color-brand-teal: #0F766E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Soft radial mesh backdrop for hero */
+.hero-mesh {
+  background-image:
+    radial-gradient(650px circle at 82% 18%, rgba(255, 92, 0, 0.11), transparent 60%),
+    radial-gradient(500px circle at 10% 85%, rgba(14, 17, 22, 0.05), transparent 60%);
+}
+
+/* Subtle dot grid for architectural feel */
+.dot-grid {
+  background-image: radial-gradient(rgba(14, 17, 22, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Hide scrollbars cleanly on horizontal role strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Crisp custom focus rings */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid #FF5C00;
+  outline-offset: 2px;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float {
+    animation: none;
+  }
+}
