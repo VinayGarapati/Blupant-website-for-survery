@@ -693,5 +693,3 @@ export const SURVEY_ROLES = [
     ],
   },
 ]
-
-export const ROLE_MAP = Object.fromEntries(SURVEY_ROLES.map((r) => [r.id, r]))

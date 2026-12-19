@@ -8,10 +8,8 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Download,
   HandHeart,
   Loader2,
-  Mail,
   RotateCcw,
   ShieldCheck,
   Stethoscope,
@@ -20,10 +18,7 @@ import {
 import { SURVEY_ROLES } from '../data/surveyQuestions.js'
 import ScrollZoom from './ScrollZoom.jsx'
 import {
-  buildMailtoFallback,
   buildSubmissionPayload,
-  downloadResponseCsv,
-  SUBMISSION_EMAIL,
   submitSurveyResponse,
 } from '../config/submission.js'
 
@@ -355,7 +350,6 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
   const [completedPayload, setCompletedPayload] = useState(null)
-  const [submitMeta, setSubmitMeta] = useState(null)
   const [copiedLink, setCopiedLink] = useState(false)
   const cardTopRef = useRef(null)
 
@@ -471,9 +465,8 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
     })
 
     try {
-      const result = await submitSurveyResponse(payload)
+      await submitSurveyResponse(payload)
       setCompletedPayload(payload)
-      setSubmitMeta(result)
       scrollCardTop()
     } catch (err) {
       setSubmitError({
@@ -489,7 +482,6 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
 
   const handleReset = (newRoleId) => {
     setCompletedPayload(null)
-    setSubmitMeta(null)
     setSubmitError(null)
     setErrors({})
     setStepByRole((prev) => ({
@@ -506,12 +498,27 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
   }
 
   const handleCopyShareLink = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#survey`
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#survey`)
+      await navigator.clipboard.writeText(shareUrl)
       setCopiedLink(true)
       setTimeout(() => setCopiedLink(false), 2400)
     } catch {
-      // Ignore clipboard permission restrictions
+      try {
+        const temp = document.createElement('textarea')
+        temp.value = shareUrl
+        temp.setAttribute('readonly', '')
+        temp.style.position = 'fixed'
+        temp.style.opacity = '0'
+        document.body.appendChild(temp)
+        temp.select()
+        document.execCommand('copy')
+        document.body.removeChild(temp)
+        setCopiedLink(true)
+        setTimeout(() => setCopiedLink(false), 2400)
+      } catch {
+        // Clipboard unavailable in this browser context
+      }
     }
   }
 
@@ -565,7 +572,6 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => {
                   setCompletedPayload(null)
-                  setSubmitMeta(null)
                   onRoleChange(role.id)
                 }}
                 className={`relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
@@ -657,14 +663,6 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                     survey response has been submitted. Every insight brings us closer to calmer,
                     more accessible hospital visits.
                   </p>
-
-                  {submitMeta?.needsActivation && (
-                    <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[#FA9344]/40 bg-[#FFF5EC] p-4 text-left text-xs font-medium text-[#172B34]">
-                      Owner note: FormSubmit sent a one-time activation email to{' '}
-                      <strong>{SUBMISSION_EMAIL}</strong>. Click the link inside once to start
-                      receiving submissions automatically.
-                    </div>
-                  )}
 
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <button
@@ -787,31 +785,24 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                       </motion.div>
                     </AnimatePresence>
 
-                    {submitError && (
+                  {submitError && (
                       <div className="mt-6 rounded-2xl border border-[#F76069]/40 bg-[#FFF5F5] p-4 text-sm text-[#172B34]">
                         <p className="flex items-center gap-2 font-bold text-[#C5303A]">
                           <AlertCircle className="h-4 w-4 shrink-0" />
-                          Could not send automatically right now
+                          Could not submit your response right now
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-[#5C6D75]">
-                          {submitError.message} You haven&apos;t lost any answers — send them
-                          directly via email or download a backup copy below.
+                          {submitError.message} Your answers are still here — please check
+                          your internet connection and try again.
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <a
-                            href={buildMailtoFallback(submitError.payload)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#172B34] px-4 py-2 text-xs font-semibold text-white hover:bg-[#FA9344] hover:text-[#172B34]"
-                          >
-                            <Mail className="h-3.5 w-3.5" />
-                            Email to {SUBMISSION_EMAIL}
-                          </a>
+                        <div className="mt-3">
                           <button
-                            type="button"
-                            onClick={() => downloadResponseCsv(submitError.payload)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#F76069]/50 bg-white px-4 py-2 text-xs font-semibold text-[#C5303A] hover:bg-[#FFF5F5]"
+                            type="submit"
+                            disabled={submitting}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#172B34] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#FA9344] hover:text-[#172B34] disabled:opacity-60"
                           >
-                            <Download className="h-3.5 w-3.5" />
-                            Download Backup
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Try Again
                           </button>
                         </div>
                       </div>
