@@ -45,36 +45,36 @@ export default function ZoomShowcase({ onEnterSurvey }) {
     <section
       ref={containerRef}
       aria-label="BlüPant telescopic highlight"
-      className="relative h-[145vh] bg-[#172B34] text-white sm:h-[165vh]"
+      className="relative h-[135svh] bg-[#172B34] text-white sm:h-[160svh]"
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8">
+      <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8">
         {/* Dual Nourish Care ambient glows */}
         <motion.div
           aria-hidden="true"
           style={{ scale: glowScale, opacity: glowOpacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute -left-16 h-[420px] w-[420px] rounded-full bg-[#7857FF] blur-[130px] sm:h-[520px] sm:w-[520px]"
+          className="pointer-events-none absolute -left-16 h-[280px] w-[280px] rounded-full bg-[#7857FF] blur-[100px] sm:h-[480px] sm:w-[480px] sm:blur-[130px]"
         />
         <motion.div
           aria-hidden="true"
           style={{ scale: glowScale, opacity: glowOpacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute -right-16 h-[420px] w-[420px] rounded-full bg-[#66CCCC] blur-[130px] sm:h-[520px] sm:w-[520px]"
+          className="pointer-events-none absolute -right-16 h-[280px] w-[280px] rounded-full bg-[#66CCCC] blur-[100px] sm:h-[480px] sm:w-[480px] sm:blur-[130px]"
         />
 
         {/* Expanding telescopic concentric rings */}
         <motion.div
           aria-hidden="true"
           style={{ scale: ring1Scale, opacity: ring1Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[480px] w-[480px] rounded-full border border-[#66CCCC]/50"
+          className="pointer-events-none absolute h-[290px] w-[290px] rounded-full border border-[#66CCCC]/50 sm:h-[460px] sm:w-[460px]"
         />
         <motion.div
           aria-hidden="true"
           style={{ scale: ring2Scale, opacity: ring2Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[460px] w-[460px] rounded-full border border-[#7857FF]/45"
+          className="pointer-events-none absolute h-[270px] w-[270px] rounded-full border border-[#7857FF]/45 sm:h-[440px] sm:w-[440px]"
         />
         <motion.div
           aria-hidden="true"
           style={{ scale: ring3Scale, opacity: ring2Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[420px] w-[420px] rounded-full border border-dashed border-[#FA9344]/55"
+          className="pointer-events-none absolute h-[240px] w-[240px] rounded-full border border-dashed border-[#FA9344]/55 sm:h-[400px] sm:w-[400px]"
         />
 
         {/* Focal Zooming Content */}
@@ -106,7 +106,7 @@ export default function ZoomShowcase({ onEnterSurvey }) {
             <span className="inline-block rounded-full border border-[#66CCCC]/45 bg-[#66CCCC]/15 px-4 py-1 text-[11px] font-bold tracking-[0.18em] text-[#A5E0DE] uppercase">
               Never Go It Alone
             </span>
-            <h2 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h2 className="mt-5 font-display text-3xl leading-[1.12] font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Your voice shapes how{' '}
               <span className="bg-gradient-to-r from-[#66CCCC] via-[#A5E0DE] to-[#FA9344] bg-clip-text text-transparent">
                 BLUPANT

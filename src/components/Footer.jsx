@@ -51,7 +51,7 @@ export default function Footer({ onSelectRoleAndScroll }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:gap-16">
+          <div className="grid grid-cols-1 gap-8 min-[380px]:grid-cols-2 sm:gap-16">
             <div>
               <p className="text-xs font-bold tracking-wider text-[#172B34] uppercase">
                 Explore

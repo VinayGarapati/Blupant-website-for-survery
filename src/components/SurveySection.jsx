@@ -114,7 +114,7 @@ function CompletionRing({ percent, color }) {
 }
 
 function SurveyField({ field, value, error, onChange }) {
-  const inputBase = `w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#172B34] placeholder-[#798A92] transition-all focus:border-[#7857FF] focus:ring-4 focus:ring-[#7857FF]/12 ${
+  const inputBase = `w-full rounded-xl border bg-white px-4 py-3 text-base sm:text-sm text-[#172B34] placeholder-[#798A92] transition-all focus:border-[#7857FF] focus:ring-4 focus:ring-[#7857FF]/12 ${
     error ? 'border-[#F76069] bg-[#FFF5F5]' : 'border-[#DAD9D6] hover:border-[#798A92]'
   }`
 
@@ -279,7 +279,7 @@ function SurveyField({ field, value, error, onChange }) {
                 aria-pressed={selected}
                 whileTap={{ scale: 0.96 }}
                 onClick={toggle}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-left text-xs font-medium transition-all sm:text-sm ${
+                className={`inline-flex max-w-full items-center gap-2 rounded-2xl border px-3.5 py-2 text-left text-xs font-medium break-words transition-all sm:rounded-full sm:text-sm ${
                   selected
                     ? 'border-[#172B34] bg-[#172B34] text-white shadow-xs'
                     : 'border-[#DAD9D6] bg-[#FBFAF9] text-[#5C6D75] hover:border-[#62C3D6] hover:bg-[#EAF8F8] hover:text-[#172B34]'
@@ -303,7 +303,7 @@ function SurveyField({ field, value, error, onChange }) {
 
       {field.type === 'rating' && (
         <div className="space-y-2">
-          <div className="flex items-center gap-2 sm:gap-3" role="radiogroup" aria-label={field.label}>
+          <div className="flex items-center gap-1.5 sm:gap-3" role="radiogroup" aria-label={field.label}>
             {[1, 2, 3, 4, 5].map((num) => {
               const selected = Number(value) === num
               return (
@@ -315,7 +315,7 @@ function SurveyField({ field, value, error, onChange }) {
                   whileTap={{ scale: 0.94 }}
                   whileHover={{ y: -2 }}
                   onClick={() => onChange(field.id, String(num))}
-                  className={`flex h-12 flex-1 items-center justify-center rounded-xl border font-display text-base font-bold transition-all sm:h-13 ${
+                  className={`flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl border font-display text-sm font-bold transition-all sm:h-13 sm:text-base ${
                     selected
                       ? 'scale-[1.04] border-[#FA9344] bg-[#FA9344] text-[#172B34] shadow-[0_10px_20px_-10px_rgba(250,147,68,0.75)]'
                       : 'border-[#DAD9D6] bg-[#FBFAF9] text-[#172B34] hover:border-[#62C3D6] hover:bg-[#EAF8F8]'
@@ -546,7 +546,7 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
 
         {/* Nourish Care Role-Coded Selector Tabs */}
         <div
-          className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4"
+          className="mt-10 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4"
           role="tablist"
           aria-label="Select survey role"
         >
@@ -705,8 +705,8 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                   noValidate
                 >
                   {/* Role-tinted Card Header with Live Completion Ring & XP */}
-                  <div className={`border-b border-[#E4EFF3] ${theme.softBg} px-6 py-5 sm:px-8`}>
-                    <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className={`border-b border-[#E4EFF3] ${theme.softBg} px-5 py-5 sm:px-8`}>
+                    <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                       <div className="flex items-center gap-3.5">
                         <CompletionRing percent={completionPercent} color={theme.ringColor} />
                         <div>
@@ -753,7 +753,7 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                   </div>
 
                   {/* Animated Step Body */}
-                  <div className="px-6 py-7 sm:px-8 sm:py-8">
+                  <div className="px-5 py-6 sm:px-8 sm:py-8">
                     <AnimatePresence mode="wait" custom={direction}>
                       <motion.div
                         key={`${activeRole.id}-step-${currentStepIndex}`}
@@ -819,13 +819,13 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                   </div>
 
                   {/* Footer Action Bar */}
-                  <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-[#E4EFF3] bg-[#FBFAF9] px-6 py-4 sm:flex-row sm:px-8">
-                    <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
+                  <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t border-[#E4EFF3] bg-[#FBFAF9] px-5 py-4 sm:flex-row sm:items-center sm:px-8">
+                    <div className="flex w-full items-center justify-center sm:w-auto sm:justify-start sm:gap-4">
                       {currentStepIndex > 0 ? (
                         <button
                           type="button"
                           onClick={handleBack}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DAD9D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#172B34] transition-colors hover:border-[#172B34]"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#DAD9D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#172B34] transition-colors hover:border-[#172B34] sm:w-auto"
                         >
                           <ArrowLeft className="h-4 w-4" />
                           Back

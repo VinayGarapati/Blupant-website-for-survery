@@ -54,7 +54,7 @@ export default function Navbar({ onStartSurvey }) {
           <img
             src="/images/blupant-logo.png"
             alt="BlüPant — Never Go It Alone"
-            className="h-8 w-auto object-contain sm:h-9"
+            className="h-7 w-auto object-contain sm:h-9"
           />
         </a>
 
@@ -100,7 +100,7 @@ export default function Navbar({ onStartSurvey }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-b border-[#DAD9D6] bg-white lg:hidden"
+            className="max-h-[calc(100svh-4.5rem)] overflow-y-auto overflow-x-hidden border-b border-[#DAD9D6] bg-white lg:hidden"
           >
             <div className="space-y-1 px-5 py-4">
               {NAV_LINKS.map((link) => (

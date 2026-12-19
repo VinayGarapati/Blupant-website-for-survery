@@ -94,7 +94,7 @@ export default function Hero({ onSelectRoleAndScroll }) {
             </span>
           </div>
 
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#172B34] sm:text-5xl lg:text-[3.65rem] lg:leading-[1.08]">
+          <h1 className="font-display text-[2rem] leading-[1.12] font-extrabold tracking-tight text-[#172B34] sm:text-5xl lg:text-[3.65rem] lg:leading-[1.08]">
             Making hospital visits{' '}
             <span className="relative inline-block text-[#7857FF]">
               easier, calmer
@@ -173,7 +173,7 @@ export default function Hero({ onSelectRoleAndScroll }) {
           </div>
 
           {/* Compact Trust Strip */}
-          <div className="mt-9 grid max-w-xl grid-cols-3 gap-4 border-t border-[#DAD9D6] pt-6">
+          <div className="mt-9 grid max-w-xl grid-cols-1 gap-3 border-t border-[#DAD9D6] pt-6 sm:grid-cols-3 sm:gap-4">
             <div className="flex items-start gap-2.5">
               <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#62C3D6]" />
               <div>
@@ -280,8 +280,8 @@ export default function Hero({ onSelectRoleAndScroll }) {
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate font-display text-sm font-bold text-[#172B34]">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                          <p className="font-display text-sm font-bold text-[#172B34]">
                             {item.title}
                           </p>
                           <span className="shrink-0 text-[11px] font-semibold text-[#5C6D75]">
@@ -299,7 +299,7 @@ export default function Hero({ onSelectRoleAndScroll }) {
             </div>
 
             {/* Bottom Summary Pill */}
-            <div className="mt-4 flex items-center justify-between rounded-2xl bg-[#172B34] px-4 py-3 text-white">
+            <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl bg-[#172B34] px-4 py-3.5 text-white sm:flex-row sm:items-center">
               <div>
                 <p className="text-[11px] font-medium text-[#A5E0DE]">
                   Non-clinical hospital support

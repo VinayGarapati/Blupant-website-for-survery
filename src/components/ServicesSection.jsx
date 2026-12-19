@@ -72,8 +72,10 @@ export default function ServicesSection() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   whileHover={{ y: -6 }}
-                  className={`group quest-card relative flex flex-col overflow-hidden rounded-2xl border border-[#DAD9D6] bg-[#FBFAF9] p-6 transition-all duration-300 hover:border-[#172B34]/25 hover:bg-white ${
-                    isOrphanLast ? 'lg:col-start-2' : ''
+                  className={`group quest-card relative flex flex-col overflow-hidden rounded-2xl border border-[#DAD9D6] bg-[#FBFAF9] p-5 transition-all duration-300 hover:border-[#172B34]/25 hover:bg-white sm:p-6 ${
+                    isOrphanLast
+                      ? 'sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.625rem)] lg:col-span-1 lg:col-start-2 lg:max-w-none'
+                      : ''
                   }`}
                 >
                   <span

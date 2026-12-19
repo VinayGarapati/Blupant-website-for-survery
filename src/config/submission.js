@@ -13,7 +13,7 @@ export const SOCIAL_LINKS = {
 }
 
 export const DEFAULT_GOOGLE_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbz3EeNzX5rRdE6bYMqIevVc5oZdXDwPx9c-M8EPbqyrjce-Yue1jF0LN69aF-2NFy1X/exec'
+  'https://script.google.com/macros/s/AKfycbyAtVC-Ix_JCTkqFmET2FV4748p1-Jc24px8w85anLg61_8Incof8te_TzFBkYVi5Us/exec'
 
 export const GOOGLE_SCRIPT_URL =
   import.meta.env.VITE_GOOGLE_SCRIPT_URL || DEFAULT_GOOGLE_SCRIPT_URL
