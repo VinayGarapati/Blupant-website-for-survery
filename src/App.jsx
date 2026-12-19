@@ -21,13 +21,12 @@ export default function App() {
 
   const handleSelectRoleAndScroll = (roleId) => {
     if (roleId) setActiveRoleId(roleId)
-    // Slight delay lets React highlight the selected role cleanly as scrolling begins
     requestAnimationFrame(() => scrollToSurvey())
   }
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-clip bg-[#FAFAF8] text-[#0E1116]">
+      <div className="min-h-screen overflow-x-clip bg-[#FBFAF9] text-[#172B34]">
         <Navbar onStartSurvey={() => scrollToSurvey()} />
         <main>
           <Hero onSelectRoleAndScroll={handleSelectRoleAndScroll} />

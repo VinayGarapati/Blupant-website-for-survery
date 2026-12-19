@@ -3,10 +3,8 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
 
 /**
- * Telescopic scroll-zoom interlude between "Who It Helps" and the Survey.
- * As the reader scrolls through this pinned viewport band, concentric rings
- * expand outward and the BlüPant emblem & message zoom toward the viewer,
- * creating the illusion of flying straight into the survey experience.
+ * Telescopic scroll-zoom interlude styled with Nourish Care's deep navy-teal (#172B34)
+ * paired with vibrant Teal (#66CCCC), Violet (#7857FF), and Warm Orange (#FA9344).
  */
 export default function ZoomShowcase({ onEnterSurvey }) {
   const containerRef = useRef(null)
@@ -21,28 +19,24 @@ export default function ZoomShowcase({ onEnterSurvey }) {
     mass: 0.45,
   })
 
-  // Concentric depth rings fly outward toward the camera
   const ring1Scale = useTransform(progress, [0, 1], [0.55, 2.35])
-  const ring1Opacity = useTransform(progress, [0, 0.25, 0.8, 1], [0.1, 0.42, 0.28, 0.05])
+  const ring1Opacity = useTransform(progress, [0, 0.25, 0.8, 1], [0.12, 0.48, 0.3, 0.06])
 
   const ring2Scale = useTransform(progress, [0, 1], [0.35, 1.8])
-  const ring2Opacity = useTransform(progress, [0, 0.3, 0.85, 1], [0.05, 0.35, 0.25, 0.08])
+  const ring2Opacity = useTransform(progress, [0, 0.3, 0.85, 1], [0.06, 0.4, 0.28, 0.08])
 
   const ring3Scale = useTransform(progress, [0, 1], [0.22, 1.32])
   const glowScale = useTransform(progress, [0, 0.65, 1], [0.5, 1.35, 1.75])
-  const glowOpacity = useTransform(progress, [0, 0.5, 1], [0.15, 0.4, 0.2])
+  const glowOpacity = useTransform(progress, [0, 0.5, 1], [0.12, 0.34, 0.16])
 
-  // Focal Blü emblem zooms in dramatically, settles cleanly
   const badgeScale = useTransform(progress, [0, 0.55, 1], [0.58, 1.06, 0.96])
   const badgeY = useTransform(progress, [0, 0.55, 1], [40, -6, -18])
   const badgeOpacity = useTransform(progress, [0, 0.22, 1], [0.35, 1, 1])
 
-  // Headline zooms into focus behind the badge
   const textScale = useTransform(progress, [0.08, 0.62, 1], [0.76, 1.03, 1])
   const textOpacity = useTransform(progress, [0.08, 0.35, 0.95, 1], [0, 1, 1, 0.92])
   const textY = useTransform(progress, [0.08, 0.62], [38, 0])
 
-  // Secondary subtitle + CTA glide in at peak zoom
   const ctaOpacity = useTransform(progress, [0.38, 0.68], [0, 1])
   const ctaY = useTransform(progress, [0.38, 0.68], [26, 0])
   const ctaScale = useTransform(progress, [0.38, 0.68], [0.88, 1])
@@ -51,31 +45,36 @@ export default function ZoomShowcase({ onEnterSurvey }) {
     <section
       ref={containerRef}
       aria-label="BlüPant telescopic highlight"
-      className="relative h-[145vh] bg-[#0E1116] text-white sm:h-[165vh]"
+      className="relative h-[145vh] bg-[#172B34] text-white sm:h-[165vh]"
     >
       <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8">
-        {/* Ambient radial orange depth glow */}
+        {/* Dual Nourish Care ambient glows */}
         <motion.div
           aria-hidden="true"
           style={{ scale: glowScale, opacity: glowOpacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#FF5C00] blur-[120px] sm:h-[540px] sm:w-[540px]"
+          className="pointer-events-none absolute -left-16 h-[420px] w-[420px] rounded-full bg-[#7857FF] blur-[130px] sm:h-[520px] sm:w-[520px]"
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{ scale: glowScale, opacity: glowOpacity, willChange: 'transform, opacity' }}
+          className="pointer-events-none absolute -right-16 h-[420px] w-[420px] rounded-full bg-[#66CCCC] blur-[130px] sm:h-[520px] sm:w-[520px]"
         />
 
         {/* Expanding telescopic concentric rings */}
         <motion.div
           aria-hidden="true"
           style={{ scale: ring1Scale, opacity: ring1Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[480px] w-[480px] rounded-full border border-[#FF5C00]/55"
+          className="pointer-events-none absolute h-[480px] w-[480px] rounded-full border border-[#66CCCC]/50"
         />
         <motion.div
           aria-hidden="true"
           style={{ scale: ring2Scale, opacity: ring2Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[460px] w-[460px] rounded-full border border-white/25"
+          className="pointer-events-none absolute h-[460px] w-[460px] rounded-full border border-[#7857FF]/45"
         />
         <motion.div
           aria-hidden="true"
           style={{ scale: ring3Scale, opacity: ring2Opacity, willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute h-[420px] w-[420px] rounded-full border border-dashed border-[#FF8A3D]/45"
+          className="pointer-events-none absolute h-[420px] w-[420px] rounded-full border border-dashed border-[#FA9344]/55"
         />
 
         {/* Focal Zooming Content */}
@@ -87,7 +86,7 @@ export default function ZoomShowcase({ onEnterSurvey }) {
               opacity: badgeOpacity,
               willChange: 'transform, opacity',
             }}
-            className="mb-7 flex h-24 w-24 items-center justify-center rounded-full border border-white/15 bg-white p-2 shadow-[0_24px_70px_-15px_rgba(255,92,0,0.5)] sm:h-28 sm:w-28"
+            className="mb-7 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#66CCCC]/70 bg-white p-2 shadow-[0_24px_70px_-15px_rgba(120,87,255,0.55)] sm:h-28 sm:w-28"
           >
             <img
               src="/images/blu-mark-badge.png"
@@ -104,12 +103,15 @@ export default function ZoomShowcase({ onEnterSurvey }) {
               willChange: 'transform, opacity',
             }}
           >
-            <span className="inline-block rounded-full border border-[#FF5C00]/45 bg-[#FF5C00]/15 px-4 py-1 text-[11px] font-bold tracking-[0.18em] text-[#FF8A3D] uppercase">
+            <span className="inline-block rounded-full border border-[#66CCCC]/45 bg-[#66CCCC]/15 px-4 py-1 text-[11px] font-bold tracking-[0.18em] text-[#A5E0DE] uppercase">
               Never Go It Alone
             </span>
             <h2 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Your voice shapes how{' '}
-              <span className="text-[#FF5C00]">BLUPANT</span> cares.
+              <span className="bg-gradient-to-r from-[#66CCCC] via-[#A5E0DE] to-[#FA9344] bg-clip-text text-transparent">
+                BLUPANT
+              </span>{' '}
+              cares.
             </h2>
           </motion.div>
 
@@ -122,16 +124,16 @@ export default function ZoomShowcase({ onEnterSurvey }) {
             }}
             className="mt-7 flex flex-col items-center gap-5"
           >
-            <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed text-[#E4EFF3] sm:text-base">
               Whether you&apos;re a patient, family member, nurse, physician, or future
-              personal assistant — step inside our 2-minute survey below.
+              personal assistant — share your perspective in our 2-minute survey below.
             </p>
             <motion.button
               type="button"
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.96 }}
               onClick={onEnterSurvey}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF5C00] px-7 py-3.5 text-sm font-bold text-white shadow-[0_18px_40px_-14px_rgba(255,92,0,0.85)] transition-colors hover:bg-[#E04F00]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FA9344] px-7 py-3.5 text-sm font-bold text-[#172B34] shadow-[0_18px_40px_-14px_rgba(250,147,68,0.75)] transition-colors hover:bg-[#66CCCC]"
             >
               Enter the Survey
               <ArrowDown className="h-4 w-4" />

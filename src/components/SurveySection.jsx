@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
@@ -23,7 +23,6 @@ import {
   buildMailtoFallback,
   buildSubmissionPayload,
   downloadResponseCsv,
-  GOOGLE_SCRIPT_URL,
   SUBMISSION_EMAIL,
   submitSurveyResponse,
 } from '../config/submission.js'
@@ -33,6 +32,42 @@ const ROLE_ICONS = {
   Stethoscope,
   Activity,
   HandHeart,
+}
+
+// Nourish Care role-coded color themes
+const ROLE_THEME = {
+  customer: {
+    hex: '#62C3D6',
+    softBg: 'bg-[#EAF8F8]',
+    iconBg: 'bg-[#62C3D6] text-white',
+    chipActive: 'border-[#1E4F67] bg-[#1E4F67] text-white',
+    ringColor: '#62C3D6',
+    badgeText: 'text-[#1E4F67]',
+  },
+  nurse: {
+    hex: '#7857FF',
+    softBg: 'bg-[#F4F0FF]',
+    iconBg: 'bg-[#7857FF] text-white',
+    chipActive: 'border-[#7857FF] bg-[#7857FF] text-white',
+    ringColor: '#7857FF',
+    badgeText: 'text-[#3E4681]',
+  },
+  physician: {
+    hex: '#FA9344',
+    softBg: 'bg-[#FFF5EC]',
+    iconBg: 'bg-[#FA9344] text-[#172B34]',
+    chipActive: 'border-[#FA9344] bg-[#FA9344] text-[#172B34]',
+    ringColor: '#FA9344',
+    badgeText: 'text-[#9A4E10]',
+  },
+  assistant: {
+    hex: '#6DC278',
+    softBg: 'bg-[#EEF9F0]',
+    iconBg: 'bg-[#6DC278] text-white',
+    chipActive: 'border-[#285E31] bg-[#285E31] text-white',
+    ringColor: '#6DC278',
+    badgeText: 'text-[#285E31]',
+  },
 }
 
 const SLIDE_VARIANTS = {
@@ -50,27 +85,72 @@ const SLIDE_VARIANTS = {
   }),
 }
 
+function CompletionRing({ percent, color }) {
+  const r = 18
+  const circ = 2 * Math.PI * r
+  const offset = circ - (percent / 100) * circ
+  return (
+    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+      <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+        <circle cx="22" cy="22" r={r} fill="none" stroke="#E4EFF3" strokeWidth="4" />
+        <motion.circle
+          cx="22"
+          cy="22"
+          r={r}
+          fill="none"
+          stroke={color || '#7857FF'}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </svg>
+      <span className="absolute font-display text-[11px] font-extrabold text-[#172B34]">
+        {percent}%
+      </span>
+    </div>
+  )
+}
+
 function SurveyField({ field, value, error, onChange }) {
-  const inputBase = `w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#0E1116] placeholder-[#8C93A3] transition-all focus:border-[#FF5C00] focus:ring-4 focus:ring-[#FF5C00]/10 ${
-    error ? 'border-red-400 bg-red-50/30' : 'border-[#D8DBE2] hover:border-[#B6BCC8]'
+  const inputBase = `w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#172B34] placeholder-[#798A92] transition-all focus:border-[#7857FF] focus:ring-4 focus:ring-[#7857FF]/12 ${
+    error ? 'border-[#F76069] bg-[#FFF5F5]' : 'border-[#DAD9D6] hover:border-[#798A92]'
   }`
+
+  const isAnswered = Array.isArray(value)
+    ? value.length > 0
+    : Boolean(value && String(value).trim() !== '')
 
   return (
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-2">
         <label
           htmlFor={`field-${field.id}`}
-          className="text-sm font-semibold text-[#0E1116]"
+          className="text-sm font-semibold text-[#172B34]"
         >
           {field.label}
           {field.required ? (
-            <span className="ml-1 text-[#FF5C00]" aria-hidden="true">
+            <span className="ml-1 text-[#FA9344]" aria-hidden="true">
               *
             </span>
           ) : (
-            <span className="ml-2 text-xs font-normal text-[#7A8294]">Optional</span>
+            <span className="ml-2 text-xs font-normal text-[#798A92]">Optional</span>
           )}
         </label>
+        <AnimatePresence>
+          {isAnswered && (
+            <motion.span
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.6, opacity: 0 }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6DC278]/18 px-2 py-0.5 text-[10px] font-bold text-[#285E31]"
+            >
+              <Check className="h-2.5 w-2.5" strokeWidth={3} />
+              Done
+            </motion.span>
+          )}
+        </AnimatePresence>
       </div>
 
       {field.type === 'text' && (
@@ -120,29 +200,30 @@ function SurveyField({ field, value, error, onChange }) {
           {field.options.map((option) => {
             const selected = value === option
             return (
-              <button
+              <motion.button
                 key={option}
                 type="button"
                 role="radio"
                 aria-checked={selected}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => onChange(field.id, option)}
                 className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all ${
                   selected
-                    ? 'border-[#FF5C00] bg-[#FFF2EA] font-semibold text-[#0E1116] shadow-[0_6px_18px_-12px_rgba(255,92,0,0.45)]'
-                    : 'border-[#E6E7EC] bg-[#FAFAF8] text-[#353C4B] hover:border-[#C5CAD4] hover:bg-white'
+                    ? 'border-[#7857FF] bg-[#F4F0FF] font-semibold text-[#172B34] shadow-[0_6px_18px_-12px_rgba(120,87,255,0.45)]'
+                    : 'border-[#DAD9D6] bg-[#FBFAF9] text-[#5C6D75] hover:border-[#62C3D6] hover:bg-white hover:text-[#172B34]'
                 }`}
               >
                 <span
                   className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                     selected
-                      ? 'border-[#FF5C00] bg-[#FF5C00]'
-                      : 'border-[#B6BCC8] bg-white'
+                      ? 'border-[#7857FF] bg-[#7857FF]'
+                      : 'border-[#798A92] bg-white'
                   }`}
                 >
                   {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                 </span>
                 <span className="leading-snug">{option}</span>
-              </button>
+              </motion.button>
             )
           })}
         </div>
@@ -164,28 +245,29 @@ function SurveyField({ field, value, error, onChange }) {
               }
             }
             return (
-              <button
+              <motion.button
                 key={option}
                 type="button"
                 aria-pressed={selected}
+                whileTap={{ scale: 0.96 }}
                 onClick={toggle}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-left text-xs font-medium transition-all sm:text-sm ${
                   selected
-                    ? 'border-[#0E1116] bg-[#0E1116] text-white shadow-sm'
-                    : 'border-[#DCE0E7] bg-[#FAFAF8] text-[#353C4B] hover:border-[#FF5C00]/55 hover:bg-[#FFF2EA]/50'
+                    ? 'border-[#172B34] bg-[#172B34] text-white shadow-xs'
+                    : 'border-[#DAD9D6] bg-[#FBFAF9] text-[#5C6D75] hover:border-[#62C3D6] hover:bg-[#EAF8F8] hover:text-[#172B34]'
                 }`}
               >
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
                     selected
-                      ? 'bg-[#FF5C00] text-white'
-                      : 'border border-[#C5CAD4] bg-white text-transparent'
+                      ? 'bg-[#6DC278] text-white'
+                      : 'border border-[#798A92] bg-white text-transparent'
                   }`}
                 >
                   <Check className="h-2.5 w-2.5" strokeWidth={3} />
                 </span>
                 <span>{option}</span>
-              </button>
+              </motion.button>
             )
           })}
         </div>
@@ -197,24 +279,26 @@ function SurveyField({ field, value, error, onChange }) {
             {[1, 2, 3, 4, 5].map((num) => {
               const selected = Number(value) === num
               return (
-                <button
+                <motion.button
                   key={num}
                   type="button"
                   role="radio"
                   aria-checked={selected}
+                  whileTap={{ scale: 0.94 }}
+                  whileHover={{ y: -2 }}
                   onClick={() => onChange(field.id, String(num))}
                   className={`flex h-12 flex-1 items-center justify-center rounded-xl border font-display text-base font-bold transition-all sm:h-13 ${
                     selected
-                      ? 'scale-[1.03] border-[#FF5C00] bg-[#FF5C00] text-white shadow-[0_10px_20px_-10px_rgba(255,92,0,0.65)]'
-                      : 'border-[#DCE0E7] bg-[#FAFAF8] text-[#0E1116] hover:border-[#FF5C00]/50 hover:bg-[#FFF2EA]'
+                      ? 'scale-[1.04] border-[#FA9344] bg-[#FA9344] text-[#172B34] shadow-[0_10px_20px_-10px_rgba(250,147,68,0.75)]'
+                      : 'border-[#DAD9D6] bg-[#FBFAF9] text-[#172B34] hover:border-[#62C3D6] hover:bg-[#EAF8F8]'
                   }`}
                 >
                   {num}
-                </button>
+                </motion.button>
               )
             })}
           </div>
-          <div className="flex items-center justify-between text-xs text-[#6B7384]">
+          <div className="flex items-center justify-between text-xs text-[#5C6D75]">
             <span>1 · {field.lowLabel}</span>
             <span>5 · {field.highLabel}</span>
           </div>
@@ -222,7 +306,7 @@ function SurveyField({ field, value, error, onChange }) {
       )}
 
       {error && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-[#C5303A]">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
@@ -234,6 +318,7 @@ function SurveyField({ field, value, error, onChange }) {
 export default function SurveySection({ activeRoleId, onRoleChange }) {
   const activeRole =
     SURVEY_ROLES.find((r) => r.id === activeRoleId) || SURVEY_ROLES[0]
+  const theme = ROLE_THEME[activeRole.id] || ROLE_THEME.customer
 
   const [stepByRole, setStepByRole] = useState({})
   const [answersByRole, setAnswersByRole] = useState({})
@@ -250,7 +335,16 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
   const currentAnswers = answersByRole[activeRole.id] || {}
   const currentStep = activeRole.steps[currentStepIndex]
   const totalSteps = activeRole.steps.length
-  const progressPercent = ((currentStepIndex + 1) / totalSteps) * 100
+
+  const completionPercent = useMemo(() => {
+    const allFields = activeRole.steps.flatMap((s) => s.fields)
+    if (allFields.length === 0) return 0
+    const answered = allFields.filter((f) => {
+      const val = currentAnswers[f.id]
+      return Array.isArray(val) ? val.length > 0 : Boolean(val && String(val).trim() !== '')
+    }).length
+    return Math.round((answered / allFields.length) * 100)
+  }, [activeRole.steps, currentAnswers])
 
   useEffect(() => {
     setErrors({})
@@ -298,10 +392,11 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
 
   const handleNext = () => {
     if (!validateStep()) return
+    const nextIdx = Math.min(currentStepIndex + 1, totalSteps - 1)
     setDirection(1)
     setStepByRole((prev) => ({
       ...prev,
-      [activeRole.id]: Math.min(currentStepIndex + 1, totalSteps - 1),
+      [activeRole.id]: nextIdx,
     }))
     scrollCardTop()
   }
@@ -375,43 +470,42 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
     }
   }
 
-  const isGoogleSheetsMode = Boolean(GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://'))
+  const burstColors = ['#66CCCC', '#7857FF', '#FA9344', '#6DC278']
 
   return (
     <section
       id="survey"
-      className="relative overflow-hidden border-t border-[#E6E7EC] bg-[#FAFAF8] py-20 sm:py-28"
+      className="relative overflow-hidden border-t border-[#E4EFF3] bg-gradient-to-b from-[#EAF8F8] via-[#FBFAF9] to-white py-20 sm:py-28"
     >
-      {/* Decorative soft orange ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[900px] -translate-x-1/2 rounded-full bg-[#FF5C00]/7 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[900px] -translate-x-1/2 rounded-full bg-[#66CCCC]/20 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-5xl px-5 sm:px-8">
         {/* Section Heading */}
         <ScrollZoom fromScale={0.92} toScale={1} fromY={24}>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF2EA] px-4 py-1 text-xs font-bold tracking-[0.12em] text-[#FF5C00] uppercase">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DAD9D6] bg-white px-4 py-1 text-xs font-bold tracking-[0.12em] text-[#172B34] uppercase">
               Multi-Role Discovery Survey
             </span>
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#0E1116] sm:text-4xl">
+            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#172B34] sm:text-4xl">
               Help us build BLUPANT around real hospital needs.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#555D6E] sm:text-base">
-              Choose the option that best fits you. Responses go directly to our team at{' '}
+            <p className="mt-3 text-sm leading-relaxed text-[#5C6D75] sm:text-base">
+              Choose the role that best fits you. Responses go directly to our team at{' '}
               <a
                 href={`mailto:${SUBMISSION_EMAIL}`}
-                className="font-semibold text-[#0E1116] underline decoration-[#FF5C00]/60 underline-offset-4 hover:text-[#FF5C00]"
+                className="font-semibold text-[#172B34] underline decoration-[#FA9344] underline-offset-4 hover:text-[#7857FF]"
               >
                 {SUBMISSION_EMAIL}
               </a>
-              {isGoogleSheetsMode ? ' and into our Google Sheet.' : '.'}
+              .
             </p>
           </div>
         </ScrollZoom>
 
-        {/* Role Selector Tabs */}
+        {/* Nourish Care Role-Coded Selector Tabs */}
         <div
           className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4"
           role="tablist"
@@ -419,6 +513,7 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
         >
           {SURVEY_ROLES.map((role) => {
             const Icon = ROLE_ICONS[role.icon] || Users
+            const roleTheme = ROLE_THEME[role.id] || ROLE_THEME.customer
             const active = role.id === activeRole.id && !completedPayload
 
             return (
@@ -436,21 +531,20 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                 }}
                 className={`relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
                   active
-                    ? 'border-[#0E1116] bg-[#0E1116] text-white shadow-[0_18px_36px_-18px_rgba(14,17,22,0.5)]'
-                    : 'border-[#E6E7EC] bg-white text-[#0E1116] hover:border-[#FF5C00]/45 hover:shadow-sm'
+                    ? 'border-[#172B34] bg-[#172B34] text-white shadow-[0_18px_36px_-18px_rgba(23,43,52,0.55)]'
+                    : 'border-[#DAD9D6] bg-white text-[#172B34] hover:border-[#62C3D6] hover:bg-[#EAF8F8]/55'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="activeRoleIndicator"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute top-3.5 right-3.5 h-2.5 w-2.5 rounded-full bg-[#FF5C00]"
+                    style={{ backgroundColor: roleTheme.hex }}
+                    className="absolute top-3.5 right-3.5 h-2.5 w-2.5 rounded-full"
                   />
                 )}
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-                    active ? 'bg-[#FF5C00] text-white' : 'bg-[#FFF2EA] text-[#FF5C00]'
-                  }`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${roleTheme.iconBg}`}
                 >
                   <Icon className="h-5 w-5" />
                 </div>
@@ -459,7 +553,7 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                 </p>
                 <p
                   className={`mt-0.5 text-xs ${
-                    active ? 'text-white/70' : 'text-[#555D6E]'
+                    active ? 'text-[#E4EFF3]' : 'text-[#5C6D75]'
                   }`}
                 >
                   {role.shortLabel}
@@ -473,272 +567,278 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
         <ScrollZoom fromScale={0.93} toScale={1} fromY={30} fromOpacity={0.85}>
           <div
             ref={cardTopRef}
-            className="mt-6 overflow-hidden rounded-3xl border border-[#E6E7EC] bg-white shadow-[0_28px_70px_-34px_rgba(14,17,22,0.22)]"
+            className="quest-card mt-6 overflow-hidden rounded-3xl border border-[#DAD9D6] bg-white"
           >
-          <AnimatePresence mode="wait">
-            {completedPayload ? (
-              <motion.div
-                key="completed"
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.35 }}
-                className="p-8 text-center sm:p-12"
-              >
-                <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
-                  {/* Celebratory radial dots burst */}
-                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, idx) => {
-                    const rad = (deg * Math.PI) / 180
-                    const dist = idx % 2 === 0 ? 52 : 44
-                    return (
-                      <motion.span
-                        key={deg}
-                        aria-hidden="true"
-                        initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
-                        animate={{
-                          x: Math.cos(rad) * dist,
-                          y: Math.sin(rad) * dist,
-                          scale: [0, 1.15, 0],
-                          opacity: [0, 1, 0],
-                        }}
-                        transition={{ duration: 0.9, delay: 0.12 + idx * 0.03, ease: 'easeOut' }}
-                        className={`pointer-events-none absolute h-2 w-2 rounded-full ${
-                          idx % 2 === 0 ? 'bg-[#FF5C00]' : 'bg-[#0F766E]'
-                        }`}
-                      />
-                    )
-                  })}
-                  <motion.div
-                    initial={{ scale: 0, rotate: -18 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 18, delay: 0.08 }}
-                    className="flex h-16 w-16 items-center justify-center rounded-full bg-[#ECFDF5] text-[#0F766E] ring-8 ring-[#ECFDF5]/60"
-                  >
-                    <CheckCircle2 className="h-9 w-9" />
-                  </motion.div>
-                </div>
-
-                <h3 className="mt-6 font-display text-2xl font-extrabold text-[#0E1116] sm:text-3xl">
-                  Thank you for helping shape BLUPANT!
-                </h3>
-                <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#555D6E] sm:text-base">
-                  Your <strong className="text-[#0E1116]">{completedPayload.roleLabel}</strong>{' '}
-                  survey response has been submitted. Every insight brings us closer to calmer,
-                  more accessible hospital visits.
-                </p>
-
-                {submitMeta?.needsActivation && (
-                  <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[#FF5C00]/25 bg-[#FFF2EA] p-4 text-left text-xs font-medium text-[#9A3412]">
-                    Owner note: FormSubmit sent a one-time activation email to{' '}
-                    <strong>{SUBMISSION_EMAIL}</strong>. Click the link inside once to start
-                    receiving submissions automatically.
-                  </div>
-                )}
-
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleCopyShareLink}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#D8DBE2] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E1116] transition-colors hover:border-[#FF5C00] hover:text-[#FF5C00]"
-                  >
-                    {copiedLink ? (
-                      <>
-                        <Check className="h-4 w-4 text-[#0F766E]" />
-                        Link Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" />
-                        Share Survey Link
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleReset()}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0E1116] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#FF5C00]"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    Submit Another Response
-                  </button>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.form
-                key={`form-${activeRole.id}`}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.25 }}
-                onSubmit={handleSubmit}
-                noValidate
-              >
-                {/* Card Header & Progress Bar */}
-                <div className="border-b border-[#E6E7EC] bg-[#FAFAF8]/70 px-6 py-5 sm:px-8">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-bold tracking-wider text-[#FF5C00] uppercase">
-                        {activeRole.accent} · {activeRole.duration}
-                      </p>
-                      <h3 className="mt-1 font-display text-xl font-extrabold text-[#0E1116]">
-                        {activeRole.label} Survey
-                      </h3>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {activeRole.steps.map((step, i) => (
-                        <span
-                          key={step.title}
-                          className={`h-2 rounded-full transition-all duration-300 ${
-                            i === currentStepIndex
-                              ? 'w-7 bg-[#FF5C00]'
-                              : i < currentStepIndex
-                                ? 'w-2.5 bg-[#0F766E]'
-                                : 'w-2.5 bg-[#DCE0E7]'
-                          }`}
-                          title={step.title}
+            <AnimatePresence mode="wait">
+              {completedPayload ? (
+                <motion.div
+                  key="completed"
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.35 }}
+                  className="p-8 text-center sm:p-12"
+                >
+                  <div className="relative mx-auto flex h-24 w-24 items-center justify-center">
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, idx) => {
+                      const rad = (deg * Math.PI) / 180
+                      const dist = idx % 2 === 0 ? 58 : 48
+                      return (
+                        <motion.span
+                          key={deg}
+                          aria-hidden="true"
+                          initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
+                          animate={{
+                            x: Math.cos(rad) * dist,
+                            y: Math.sin(rad) * dist,
+                            scale: [0, 1.25, 0],
+                            opacity: [0, 1, 0],
+                          }}
+                          transition={{ duration: 1, delay: 0.1 + idx * 0.03, ease: 'easeOut' }}
+                          style={{ backgroundColor: burstColors[idx % burstColors.length] }}
+                          className="pointer-events-none absolute h-2.5 w-2.5 rounded-full"
                         />
-                      ))}
-                      <span className="ml-2 text-xs font-semibold text-[#555D6E]">
-                        Step {currentStepIndex + 1} of {totalSteps}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-sm text-[#555D6E]">{activeRole.tagline}</p>
-
-                  {/* Animated Linear Progress */}
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#E6E7EC]">
+                      )
+                    })}
                     <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-[#FF5C00] to-[#FF8A3D]"
-                      animate={{ width: `${progressPercent}%` }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </div>
-                </div>
-
-                {/* Animated Step Body */}
-                <div className="px-6 py-7 sm:px-8 sm:py-8">
-                  <AnimatePresence mode="wait" custom={direction}>
-                    <motion.div
-                      key={`${activeRole.id}-step-${currentStepIndex}`}
-                      custom={direction}
-                      variants={SLIDE_VARIANTS}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ scale: 0, rotate: -18 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 18, delay: 0.08 }}
+                      className="flex h-18 w-18 items-center justify-center rounded-full bg-[#6DC278] text-white ring-8 ring-[#EEF9F0]"
                     >
-                      <div className="mb-6">
-                        <h4 className="font-display text-lg font-bold text-[#0E1116]">
-                          {currentStep.title}
-                        </h4>
-                        <p className="mt-1 text-sm text-[#555D6E]">
-                          {currentStep.description}
-                        </p>
-                      </div>
-
-                      <div className="space-y-6">
-                        {currentStep.fields.map((field) => (
-                          <SurveyField
-                            key={field.id}
-                            field={field}
-                            value={currentAnswers[field.id]}
-                            error={errors[field.id]}
-                            onChange={handleFieldChange}
-                          />
-                        ))}
-                      </div>
+                      <CheckCircle2 className="h-9 w-9" />
                     </motion.div>
-                  </AnimatePresence>
+                  </div>
 
-                  {/* Honest Error State with Email & CSV Backup */}
-                  {submitError && (
-                    <div className="mt-6 rounded-2xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-900">
-                      <p className="flex items-center gap-2 font-bold">
-                        <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-                        Could not send automatically right now
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-red-800">
-                        {submitError.message} You haven&apos;t lost any answers — send them
-                        directly via email or download a CSV copy below.
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <a
-                          href={buildMailtoFallback(submitError.payload)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#FF5C00]"
-                        >
-                          <Mail className="h-3.5 w-3.5" />
-                          Email to {SUBMISSION_EMAIL}
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => downloadResponseCsv(submitError.payload)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-900 hover:bg-red-100"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Download CSV Backup
-                        </button>
-                      </div>
+                  <h3 className="mt-5 font-display text-2xl font-extrabold text-[#172B34] sm:text-3xl">
+                    Thank you for helping shape BLUPANT!
+                  </h3>
+                  <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#5C6D75] sm:text-base">
+                    Your <strong className="text-[#172B34]">{completedPayload.roleLabel}</strong>{' '}
+                    survey response has been submitted. Every insight brings us closer to calmer,
+                    more accessible hospital visits.
+                  </p>
+
+                  {submitMeta?.needsActivation && (
+                    <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[#FA9344]/40 bg-[#FFF5EC] p-4 text-left text-xs font-medium text-[#172B34]">
+                      Owner note: FormSubmit sent a one-time activation email to{' '}
+                      <strong>{SUBMISSION_EMAIL}</strong>. Click the link inside once to start
+                      receiving submissions automatically.
                     </div>
                   )}
-                </div>
 
-                {/* Footer Action Bar */}
-                <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-[#E6E7EC] bg-[#FAFAF8]/70 px-6 py-4 sm:flex-row sm:px-8">
-                  <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
-                    {currentStepIndex > 0 ? (
-                      <button
-                        type="button"
-                        onClick={handleBack}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D8DBE2] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E1116] transition-colors hover:border-[#0E1116]"
-                      >
-                        <ArrowLeft className="h-4 w-4" />
-                        Back
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#6B7384]">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" />
-                        Connected to {SUBMISSION_EMAIL}
-                      </span>
-                    )}
-                  </div>
-
-                  {currentStepIndex < totalSteps - 1 ? (
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
-                      onClick={handleNext}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E1116] px-7 py-3 text-sm font-bold text-white transition-all hover:bg-[#FF5C00] sm:w-auto"
+                      onClick={handleCopyShareLink}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#DAD9D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#172B34] transition-colors hover:border-[#62C3D6]"
                     >
-                      Continue
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5C00] px-7 py-3 text-sm font-bold text-white shadow-[0_12px_26px_-12px_rgba(255,92,0,0.7)] transition-all hover:bg-[#E04F00] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-                    >
-                      {submitting ? (
+                      {copiedLink ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Submitting...
+                          <Check className="h-4 w-4 text-[#6DC278]" />
+                          Link Copied
                         </>
                       ) : (
                         <>
-                          Submit Survey
-                          <Check className="h-4 w-4" />
+                          <Copy className="h-4 w-4" />
+                          Share Survey Link
                         </>
                       )}
                     </button>
-                  )}
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
+                    <button
+                      type="button"
+                      onClick={() => handleReset()}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#172B34] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#FA9344] hover:text-[#172B34]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Submit Another Response
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key={`form-${activeRole.id}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25 }}
+                  onSubmit={handleSubmit}
+                  noValidate
+                >
+                  {/* Role-tinted Card Header with Live Completion Ring & XP */}
+                  <div className={`border-b border-[#E4EFF3] ${theme.softBg} px-6 py-5 sm:px-8`}>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5">
+                        <CompletionRing percent={completionPercent} color={theme.ringColor} />
+                        <div>
+                          <p className={`text-xs font-bold tracking-wider uppercase ${theme.badgeText}`}>
+                            {activeRole.accent} · {activeRole.duration}
+                          </p>
+                          <h3 className="mt-0.5 font-display text-xl font-extrabold text-[#172B34]">
+                            {activeRole.label} Survey
+                          </h3>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {activeRole.steps.map((step, i) => (
+                          <span
+                            key={step.title}
+                            style={i === currentStepIndex ? { backgroundColor: theme.hex } : undefined}
+                            className={`h-2 rounded-full transition-all duration-300 ${
+                              i === currentStepIndex
+                                ? 'w-7'
+                                : i < currentStepIndex
+                                  ? 'w-2.5 bg-[#6DC278]'
+                                  : 'w-2.5 bg-[#DAD9D6]'
+                            }`}
+                            title={step.title}
+                          />
+                        ))}
+                        <span className="ml-1.5 text-xs font-semibold text-[#5C6D75]">
+                          Step {currentStepIndex + 1} of {totalSteps}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-sm text-[#5C6D75]">{activeRole.tagline}</p>
+
+                    {/* Nourish Care Shimmering Rainbow Progress Rail */}
+                    <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-[#DAD9D6]/60">
+                      <motion.div
+                        className="xp-bar-fill h-full rounded-full"
+                        animate={{ width: `${Math.max(12, completionPercent)}%` }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Animated Step Body */}
+                  <div className="px-6 py-7 sm:px-8 sm:py-8">
+                    <AnimatePresence mode="wait" custom={direction}>
+                      <motion.div
+                        key={`${activeRole.id}-step-${currentStepIndex}`}
+                        custom={direction}
+                        variants={SLIDE_VARIANTS}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <div className="mb-6">
+                          <h4 className="font-display text-lg font-bold text-[#172B34]">
+                            {currentStep.title}
+                          </h4>
+                          <p className="mt-1 text-sm text-[#5C6D75]">
+                            {currentStep.description}
+                          </p>
+                        </div>
+
+                        <div className="space-y-6">
+                          {currentStep.fields.map((field) => (
+                            <SurveyField
+                              key={field.id}
+                              field={field}
+                              value={currentAnswers[field.id]}
+                              error={errors[field.id]}
+                              onChange={handleFieldChange}
+                            />
+                          ))}
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {submitError && (
+                      <div className="mt-6 rounded-2xl border border-[#F76069]/40 bg-[#FFF5F5] p-4 text-sm text-[#172B34]">
+                        <p className="flex items-center gap-2 font-bold text-[#C5303A]">
+                          <AlertCircle className="h-4 w-4 shrink-0" />
+                          Could not send automatically right now
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#5C6D75]">
+                          {submitError.message} You haven&apos;t lost any answers — send them
+                          directly via email or download a backup copy below.
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <a
+                            href={buildMailtoFallback(submitError.payload)}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#172B34] px-4 py-2 text-xs font-semibold text-white hover:bg-[#FA9344] hover:text-[#172B34]"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            Email to {SUBMISSION_EMAIL}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => downloadResponseCsv(submitError.payload)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#F76069]/50 bg-white px-4 py-2 text-xs font-semibold text-[#C5303A] hover:bg-[#FFF5F5]"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Download Backup
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer Action Bar */}
+                  <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-[#E4EFF3] bg-[#FBFAF9] px-6 py-4 sm:flex-row sm:px-8">
+                    <div className="flex w-full items-center justify-between sm:w-auto sm:justify-start sm:gap-4">
+                      {currentStepIndex > 0 ? (
+                        <button
+                          type="button"
+                          onClick={handleBack}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DAD9D6] bg-white px-5 py-2.5 text-sm font-semibold text-[#172B34] transition-colors hover:border-[#172B34]"
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                          Back
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-[#5C6D75]">
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#6DC278]" />
+                          Connected to {SUBMISSION_EMAIL}
+                        </span>
+                      )}
+                    </div>
+
+                    {currentStepIndex < totalSteps - 1 ? (
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={handleNext}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#172B34] px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-[#7857FF] sm:w-auto"
+                      >
+                        Continue
+                        <ArrowRight className="h-4 w-4" />
+                      </motion.button>
+                    ) : (
+                      <motion.button
+                        type="submit"
+                        disabled={submitting}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FA9344] px-7 py-3 text-sm font-bold text-[#172B34] shadow-[0_12px_26px_-12px_rgba(250,147,68,0.75)] transition-colors hover:bg-[#6DC278] hover:text-white disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                      >
+                        {submitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Submitting...
+                          </>
+                        ) : (
+                          <>
+                            Submit Survey
+                            <Check className="h-4 w-4" />
+                          </>
+                        )}
+                      </motion.button>
+                    )}
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
         </ScrollZoom>
 
-        {/* Quiet privacy note */}
-        <p className="mt-5 text-center text-xs text-[#6B7384]">
+        <p className="mt-5 text-center text-xs text-[#5C6D75]">
           We respect your privacy. Survey responses are used only to improve BLUPANT&apos;s
           healthcare assistance services and are never sold to third parties.
         </p>

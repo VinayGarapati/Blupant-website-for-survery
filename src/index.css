@@ -4,15 +4,22 @@
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
-  --color-brand-orange: #FF5C00;
-  --color-brand-orange-hover: #E04F00;
-  --color-brand-orange-soft: #FFF2EA;
-  --color-brand-ink: #0E1116;
-  --color-brand-ink-soft: #1B2029;
-  --color-brand-muted: #555D6E;
-  --color-brand-surface: #FAFAF8;
-  --color-brand-line: #E6E7EC;
-  --color-brand-teal: #0F766E;
+  /* Nourish Care (nourishcare.com) color palette */
+  --color-nc-navy: #172B34;
+  --color-nc-dark: #1F2E31;
+  --color-nc-slate: #5C6D75;
+  --color-nc-muted: #798A92;
+  --color-nc-border: #DAD9D6;
+  --color-nc-surface: #FBFAF9;
+  --color-nc-mist: #E4EFF3;
+  --color-nc-aqua-soft: #EAF8F8;
+  --color-nc-teal: #66CCCC;
+  --color-nc-cyan: #62C3D6;
+  --color-nc-violet: #7857FF;
+  --color-nc-orange: #FA9344;
+  --color-nc-green: #6DC278;
+  --color-nc-coral: #F76069;
+  --color-nc-indigo: #3E4681;
 }
 
 @layer base {
@@ -20,6 +27,8 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
+    background-color: #FBFAF9;
+    color: #172B34;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -27,20 +36,43 @@
   }
 }
 
-/* Soft radial mesh backdrop for hero */
+/* Soft Nourish Care atmospheric hero gradient */
 .hero-mesh {
-  background-image:
-    radial-gradient(650px circle at 82% 18%, rgba(255, 92, 0, 0.11), transparent 60%),
-    radial-gradient(500px circle at 10% 85%, rgba(14, 17, 22, 0.05), transparent 60%);
+  background:
+    radial-gradient(640px circle at 84% 18%, rgba(102, 204, 204, 0.24), transparent 58%),
+    radial-gradient(500px circle at 6% 24%, rgba(120, 87, 255, 0.10), transparent 55%),
+    radial-gradient(520px circle at 22% 90%, rgba(250, 147, 68, 0.11), transparent 60%),
+    linear-gradient(180deg, #EAF8F8 0%, #FBFAF9 60%, #FFFFFF 100%);
 }
 
-/* Subtle dot grid for architectural feel */
+/* Subtle architectural clinical dot grid */
 .dot-grid {
-  background-image: radial-gradient(rgba(14, 17, 22, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(23, 43, 52, 0.09) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Hide scrollbars cleanly on horizontal role strip */
+/* Tactile XP shimmer bar in Nourish Care signature accents */
+@keyframes xp-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.xp-bar-fill {
+  background-image: linear-gradient(
+    90deg,
+    #66CCCC 0%,
+    #7857FF 33%,
+    #FA9344 66%,
+    #6DC278 100%
+  );
+  background-size: 220% 100%;
+  animation: xp-shimmer 5s linear infinite;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -49,12 +81,11 @@
   scrollbar-width: none;
 }
 
-/* Crisp custom focus rings */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 button:focus-visible {
-  outline: 2px solid #FF5C00;
+  outline: 2px solid #7857FF;
   outline-offset: 2px;
 }
 
@@ -71,8 +102,13 @@ button:focus-visible {
   animation: gentle-float 6s ease-in-out infinite;
 }
 
+.quest-card {
+  box-shadow: 0 20px 48px -28px rgba(23, 43, 52, 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-gentle-float {
+  .animate-gentle-float,
+  .xp-bar-fill {
     animation: none;
   }
 }
