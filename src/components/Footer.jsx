@@ -1,5 +1,5 @@
-import { Mail } from 'lucide-react'
-import { SUBMISSION_EMAIL } from '../config/submission.js'
+import { ExternalLink, Instagram, Link2, Mail } from 'lucide-react'
+import { SOCIAL_LINKS, SUBMISSION_EMAIL } from '../config/submission.js'
 
 export default function Footer({ onSelectRoleAndScroll }) {
   const year = new Date().getFullYear()
@@ -25,6 +25,30 @@ export default function Footer({ onSelectRoleAndScroll }) {
               <Mail className="h-4 w-4 text-[#FA9344]" />
               {SUBMISSION_EMAIL}
             </a>
+
+            {/* Official Social Links */}
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <a
+                href={SOCIAL_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#DAD9D6] bg-[#FBFAF9] px-4 py-2 text-xs font-semibold text-[#172B34] transition-colors hover:border-[#FA9344] hover:bg-[#FFF5EC]"
+              >
+                <Instagram className="h-4 w-4 text-[#FA9344]" />
+                Instagram
+                <ExternalLink className="h-3 w-3 text-[#798A92]" />
+              </a>
+              <a
+                href={SOCIAL_LINKS.linktree}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#DAD9D6] bg-[#FBFAF9] px-4 py-2 text-xs font-semibold text-[#172B34] transition-colors hover:border-[#6DC278] hover:bg-[#EEF9F0]"
+              >
+                <Link2 className="h-4 w-4 text-[#6DC278]" />
+                Linktree
+                <ExternalLink className="h-3 w-3 text-[#798A92]" />
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:gap-16">

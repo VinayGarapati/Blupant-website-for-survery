@@ -164,6 +164,34 @@ function SurveyField({ field, value, error, onChange }) {
         />
       )}
 
+      {field.type === 'tel' && (
+        <input
+          id={`field-${field.id}`}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          required={field.required}
+          value={value || ''}
+          onChange={(e) => onChange(field.id, e.target.value)}
+          placeholder={field.placeholder || 'e.g., 9876543210'}
+          className={inputBase}
+        />
+      )}
+
+      {field.type === 'email' && (
+        <input
+          id={`field-${field.id}`}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          required={field.required}
+          value={value || ''}
+          onChange={(e) => onChange(field.id, e.target.value)}
+          placeholder={field.placeholder || 'e.g., name@example.com'}
+          className={inputBase}
+        />
+      )}
+
       {field.type === 'textarea' && (
         <textarea
           id={`field-${field.id}`}
@@ -376,14 +404,31 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
   const validateStep = () => {
     const stepErrors = {}
     currentStep.fields.forEach((field) => {
-      if (!field.required) return
       const val = currentAnswers[field.id]
       if (field.type === 'multiselect') {
-        if (!Array.isArray(val) || val.length === 0) {
+        if (field.required && (!Array.isArray(val) || val.length === 0)) {
           stepErrors[field.id] = 'Please select at least one option.'
         }
-      } else if (!val || String(val).trim() === '') {
+        return
+      }
+
+      const trimmed = val ? String(val).trim() : ''
+      if (field.required && trimmed === '') {
         stepErrors[field.id] = 'This field is required.'
+        return
+      }
+
+      if (field.type === 'tel' && trimmed !== '') {
+        const digits = trimmed.replace(/\D/g, '')
+        if (digits.length < 10 || digits.length > 15) {
+          stepErrors[field.id] = 'Please enter a valid mobile number (at least 10 digits).'
+        }
+      }
+
+      if (field.type === 'email' && trimmed !== '') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+          stepErrors[field.id] = 'Please enter a valid email address.'
+        }
       }
     })
     setErrors(stepErrors)
@@ -493,14 +538,8 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
               Help us build BLUPANT around real hospital needs.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5C6D75] sm:text-base">
-              Choose the role that best fits you. Responses go directly to our team at{' '}
-              <a
-                href={`mailto:${SUBMISSION_EMAIL}`}
-                className="font-semibold text-[#172B34] underline decoration-[#FA9344] underline-offset-4 hover:text-[#7857FF]"
-              >
-                {SUBMISSION_EMAIL}
-              </a>
-              .
+              Choose the role that best fits you and complete the quick 3-step survey.
+              Every response helps shape BLUPANT&apos;s hospital assistance services.
             </p>
           </div>
         </ScrollZoom>
@@ -794,7 +833,7 @@ export default function SurveySection({ activeRoleId, onRoleChange }) {
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-xs text-[#5C6D75]">
                           <ShieldCheck className="h-3.5 w-3.5 text-[#6DC278]" />
-                          Connected to {SUBMISSION_EMAIL}
+                          Private &amp; secure survey response
                         </span>
                       )}
                     </div>

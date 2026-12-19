@@ -1,12 +1,11 @@
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Mail } from 'lucide-react'
-import { SUBMISSION_EMAIL } from '../config/submission.js'
+import { ArrowUpRight, Instagram, Link2, Mail } from 'lucide-react'
+import { SOCIAL_LINKS, SUBMISSION_EMAIL } from '../config/submission.js'
 import ScrollZoom from './ScrollZoom.jsx'
 
 export default function MissionBand({ onStartSurvey }) {
   return (
     <section className="relative overflow-hidden bg-[#172B34] py-20 text-white sm:py-24">
-      {/* Subtle Nourish Care glows */}
       <motion.div
         aria-hidden="true"
         animate={{ scale: [1, 1.18, 1], opacity: [0.18, 0.3, 0.18] }}
@@ -38,8 +37,7 @@ export default function MissionBand({ onStartSurvey }) {
               Because nobody should have to navigate a hospital visit alone.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#E4EFF3] sm:text-base">
-              Have an idea, partnership proposal, or hospital story you&apos;d like to share
-              directly? Reach our team anytime at{' '}
+              Follow our journey, explore all official links, or reach us at{' '}
               <a
                 href={`mailto:${SUBMISSION_EMAIL}`}
                 className="font-semibold text-[#FA9344] underline decoration-[#FA9344]/60 underline-offset-4 hover:text-white"
@@ -64,8 +62,30 @@ export default function MissionBand({ onStartSurvey }) {
             <motion.a
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.96 }}
+              href={SOCIAL_LINKS.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#66CCCC]/45 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+            >
+              <Instagram className="h-4 w-4 text-[#FA9344]" />
+              Instagram
+            </motion.a>
+            <motion.a
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              href={SOCIAL_LINKS.linktree}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#66CCCC]/45 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+            >
+              <Link2 className="h-4 w-4 text-[#A5E0DE]" />
+              Linktree
+            </motion.a>
+            <motion.a
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.96 }}
               href={`mailto:${SUBMISSION_EMAIL}`}
-              className="inline-flex items-center gap-2 rounded-full border border-[#66CCCC]/45 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+              className="inline-flex items-center gap-2 rounded-full border border-[#66CCCC]/45 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
             >
               <Mail className="h-4 w-4 text-[#A5E0DE]" />
               Email Us
